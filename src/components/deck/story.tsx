@@ -27,7 +27,7 @@ export function Intro() {
 export function About() {
   return (
     <section className="scr deck deck--about" id="about" aria-labelledby="about-h">
-      <Photo className="deck__ph" src="/deck/k-about.webp" alt="Hoang Khoi Do adjusting his cuff" sizes="(max-width: 860px) 80vw, 36vw" />
+      <Photo className="deck__ph" src="/deck/k-about.webp" alt="Hoang Khoi Do adjusting his cuff" sizes="(max-width: 860px) 80vw, 38vw" />
       <h2 className="deck__name" id="about-h">Do Hoang Khoi</h2>
       <Reveal className="deck__copy">
         <h3>About Me</h3>
@@ -55,7 +55,7 @@ export function Education() {
           </article>
         ))}
       </Reveal>
-      <Photo className="deck__ph" src="/deck/k-edu.webp" alt="Hoang Khoi Do in a dark suit, hand on chin" sizes="(max-width: 860px) 60vw, 36vw" />
+      <Photo className="deck__ph" src="/deck/k-edu.webp" alt="Hoang Khoi Do in a dark suit, hand on chin" sizes="(max-width: 860px) 70vw, 36vw" />
       <h2 className="deck__vert" id="edu-h">Education</h2>
     </section>
   );

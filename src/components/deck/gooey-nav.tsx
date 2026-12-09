@@ -11,7 +11,6 @@ const RAIL = [
   ["skills", "Skills"],
   ["experience", "Experience"],
   ["selected", "Projects"],
-  ["opensource", "Open source"],
   ["contact", "Contact"],
 ] as const;
 

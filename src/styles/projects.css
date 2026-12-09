@@ -1,5 +1,6 @@
 .selected .stage{padding-block:clamp(72px,8.4vw,155px);min-height:calc(var(--u)*850)}
 .sel__ph{right:8vw;height:100%;width:29vw;max-width:620px}
+.sel__ph img{object-position:center top}
 .sel__copy{position:relative;z-index:2}
 .selected .sel__copy .giant{font-size:calc(var(--u)*100);margin:calc(var(--u)*10) 0 calc(var(--u)*20)}
 @media (min-width:861px){.selected .sel__copy .lead{max-width:55vw;margin-bottom:0}}
@@ -74,7 +75,6 @@
   .sel__cards{grid-template-columns:1fr;width:100%;margin-top:26px}
   .arc__bar a{display:inline-flex;align-items:center;min-height:44px}
   .pc__go,.ql{min-height:44px}
-  .exp__experiment summary{display:flex;align-items:center;min-height:44px}
   .sc h3{font-size:22px}
   .arc{padding:72px 0 72px}
   .arc .wrap{padding:0 16px}

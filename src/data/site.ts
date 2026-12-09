@@ -26,6 +26,7 @@ export type Project = {
 
 export type Role = {
   n: string;
+  startMonth: string;
   role: string;
   org: string;
   when: string;
@@ -38,6 +39,7 @@ export type Role = {
 export const experience: Role[] = [
   {
     "n": "07",
+    "startMonth": "2026-08",
     "role": "Full Stack Developer",
     "org": "Netsservice",
     "when": "Aug 2026 – Present",
@@ -52,6 +54,7 @@ export const experience: Role[] = [
   },
   {
     "n": "06",
+    "startMonth": "2026-06",
     "role": "Project Manager",
     "org": "AI Club at CSULB",
     "when": "Jun 2026 – Present",
@@ -65,6 +68,7 @@ export const experience: Role[] = [
   },
   {
     "n": "03",
+    "startMonth": "2025-08",
     "role": "Instructional Student Assistant",
     "org": "CSULB",
     "when": "Aug 2025 – Present",
@@ -78,6 +82,7 @@ export const experience: Role[] = [
   },
   {
     "n": "05",
+    "startMonth": "2026-05",
     "role": "Software Engineering Intern",
     "org": "DFM Europe",
     "when": "May – Aug 2026",
@@ -91,6 +96,7 @@ export const experience: Role[] = [
   },
   {
     "n": "04",
+    "startMonth": "2026-01",
     "role": "Webmaster",
     "org": "ACM at CSULB",
     "when": "Jan – May 2026",
@@ -104,6 +110,7 @@ export const experience: Role[] = [
   },
   {
     "n": "02",
+    "startMonth": "2023-12",
     "role": "Tech Support Volunteer",
     "org": "De Anza College",
     "when": "Dec 2023 – Jun 2024",
@@ -118,6 +125,7 @@ export const experience: Role[] = [
   },
   {
     "n": "01",
+    "startMonth": "2023-09",
     "role": "Teaching Assistant",
     "org": "De Anza College",
     "when": "Sep 2023 – Jun 2024",
@@ -327,17 +335,4 @@ export const xpDetail: Record<string, { summary: string; points: string[]; tags:
 export const skills = [
   { title: "Frontend development", text: "Building responsive and user-friendly web interfaces using React.js, Next.js, TypeScript, JavaScript, HTML, CSS, and Tailwind CSS. Focused on creating seamless digital experiences through clean, maintainable, and scalable frontend solutions." },
   { title: "Backend & AI automation", text: "Developing backend services and intelligent automation using Node.js, Express.js, Python, FastAPI, OpenAI API, and TensorFlow. Experienced with API integration, database management, real-time communication, and automated workflows." },
-];
-
-/** Real public repos from github.com/Ben2104. */
-export const repos = [
-  { name: "network-simulator", url: "https://github.com/Ben2104/network-simulator", text: "Educational network routing simulator: BFS over virtual routers.", stack: "React · Fastify · TypeScript" },
-  { name: "jarvis-neuro", url: "https://github.com/Ben2104/jarvis-neuro", text: "Educational 3D brain-tumour viewer with a voice agent. Not for diagnosis.", stack: "TypeScript" },
-  { name: "schemacheck", url: "https://github.com/Ben2104/schemacheck", text: "Tiny declarative JSON-style schema validator.", stack: "Python" },
-];
-
-export const contributions = [
-  { title: "Student mentoring", text: "Teaching assistant, grader and tutor for introductory CS students." },
-  { title: "Community Discord bot", text: "Server setup and bot for a Vietnamese LeetCode community.", url: "https://github.com/Ben2104/Ticungbimdsa-discord-bot" },
-  { title: "ACM at CSULB website", text: "Rebuilt the chapter site: Lighthouse 58 to 94." },
 ];
