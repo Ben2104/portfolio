@@ -6,7 +6,7 @@
   --u:calc(min(100vw,1920px)/1440);
   --gutter:clamp(20px,5vw,120px);
 }
-html{scroll-behavior:smooth;background:var(--bg)}
+html{position:relative;scroll-behavior:smooth;background:var(--bg)}
 body{margin:0;color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:clip}
 ::selection{background:rgba(255,145,77,.3)}
 /* one fixed backdrop under every section, so scrolling never meets a seam */
@@ -30,9 +30,9 @@ img{display:block}
 .pill--w:hover{background:#fff}
 .pill--o{border-color:var(--or);color:var(--or)}
 .tag{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#c4c5cc}
-/* cut-out photo: faded left, right and bottom so it melts into the dark */
-.ph{position:absolute;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,#000 78%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,#000 78%,transparent);mask-composite:intersect}
-.ph img{object-fit:cover;filter:contrast(1.04)}
+.ph{position:absolute;bottom:0;overflow:hidden}
+.ph img{object-fit:cover}
+@media (prefers-reduced-motion:reduce){.ph{transform:none!important}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* big headings rise and settle as they scroll in (progressive: browsers without scroll timelines just show them) */

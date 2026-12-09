@@ -6,7 +6,7 @@ const GAP = 16;
 const REST = 11;
 
 type Props = {
-  roles: { n: string; when: string }[];
+  roles: { position: string; org: string; when: string }[];
   /** 0..1 scroll progress through the section; the scene eases toward it. */
   progress: { current: number };
   onFail: () => void;
@@ -19,7 +19,7 @@ const INK = new THREE.Color("#e0e0e4");
 const DIM = new THREE.Color("#5d5f6b");
 
 /** The role number and dates, drawn white so the material colour can tint it. */
-function labelTexture(n: string, when: string, display: string, mono: string) {
+function labelTexture(position: string, org: string, when: string, display: string, mono: string) {
   const c = document.createElement("canvas");
   c.width = 1024;
   c.height = Math.round((1024 * H) / W);
@@ -28,10 +28,12 @@ function labelTexture(n: string, when: string, display: string, mono: string) {
     g.fillStyle = "#fff";
     g.textBaseline = "alphabetic";
     g.font = "400 330px " + display;
-    g.fillText(n, 52, c.height - 52);
+    g.fillText(position, 52, c.height - 52);
+    g.font = "400 42px " + mono;
+    g.fillText(org.toUpperCase(), 60, 84, c.width - 120);
     g.font = "400 30px " + mono;
     g.textAlign = "right";
-    g.fillText(when.toUpperCase(), c.width - 60, 84);
+    g.fillText(when.toUpperCase(), c.width - 60, c.height - 56);
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -109,7 +111,7 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
         const echo = mk(0.3);
         const glass = new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0.015, depthWrite: false, side: THREE.DoubleSide });
         const label = new THREE.MeshBasicMaterial({
-          map: labelTexture(r.n, r.when, display, mono),
+          map: labelTexture(r.position, r.org, r.when, display, mono),
           color: INK,
           transparent: true,
           depthWrite: false,
@@ -238,7 +240,7 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
           f.echo.opacity = (0.22 + 0.2 * f.k) * fade;
           f.glass.opacity = (0.012 + 0.03 * f.k) * fade;
           f.label.color.copy(DIM).lerp(INK, 0.55 + 0.45 * f.k).lerp(ORANGE, f.k * 0.35);
-          f.label.opacity = (0.35 + 0.65 * f.k) * fade;
+          f.label.opacity = f.k * fade;
           f.nodeMat.color.copy(DIM).lerp(ORANGE, f.k);
           f.nodeMat.opacity = (0.5 + 0.5 * f.k) * fade;
           f.node.rotation.set(t * 0.5 + i, t * 0.8, 0);

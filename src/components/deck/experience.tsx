@@ -15,8 +15,10 @@ function subscribeMotion(cb: () => void) {
 }
 const readMotion = () => window.matchMedia(reducedMotion).matches;
 
-// the data lists newest first; the timeline reads oldest to newest as you scroll
-const roles = [...experience].reverse();
+// YYYY-MM sorts chronologically. The stable detail key breaks same-month ties.
+const roles = [...experience]
+  .sort((a, b) => a.startMonth.localeCompare(b.startMonth) || a.n.localeCompare(b.n))
+  .map((role, i) => ({ ...role, position: String(i + 1).padStart(2, "0") }));
 const N = roles.length;
 const STEP = (2 * Math.PI) / N;
 const FOCUS = 0.62; // radians: where the active point rests on the ellipse (lower right)
@@ -65,7 +67,7 @@ export function Experience() {
     >
       <div className="xp__stick">
         <nav className="xp__orbit" aria-label="Work experience timeline">
-          <span className="xp__number" aria-hidden="true">{r.n}</span>
+          <span className="xp__number" aria-hidden="true">{r.position}</span>
           {near && !reduce && !failed && <Scene roles={roles} progress={progress} onFail={onFail} />}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <ellipse cx={CX} cy={CY} rx={RX} ry={RY} vectorEffect="non-scaling-stroke" />
@@ -78,10 +80,11 @@ export function Experience() {
                 type="button"
                 className={"xp__dot" + (i === active ? " on" : "") + (Math.cos(a) > 0.55 ? " xp__dot--r" : "")}
                 style={{ left: `${CX + RX * Math.cos(a)}%`, top: `${CY + RY * Math.sin(a)}%` }}
-                aria-label={`${role.role}, ${role.org}`}
+                aria-label={`Role ${i + 1} of ${N}, ${role.role}, ${role.org}`}
                 aria-current={i === active ? "step" : undefined}
                 onClick={() => jump(i)}
               >
+                {role.position}
                 <span className="xp__lb">{role.org}</span>
               </button>
             );
@@ -96,7 +99,7 @@ export function Experience() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="xp__when">{r.when}</p>
+            <p className="xp__when">Role {r.position} / {N.toString().padStart(2, "0")} · {r.when}</p>
             <h3>{r.role}</h3>
             <p className="mono">{r.org} · {r.where}</p>
             <p className="xp__txt">{d.summary}</p>

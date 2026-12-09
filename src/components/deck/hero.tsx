@@ -55,9 +55,10 @@ export function Hero() {
             <Image
               src="/deck/k-cover-cut.webp"
               alt="Hoang Khoi Do in a black suit, hands folded"
-              width={877}
-              height={2400}
-              sizes="(max-width: 860px) 62vw, 21vw"
+              width={585}
+              height={1600}
+              quality={95}
+              sizes="(max-width: 860px) 36vw, max(22.4vw, calc(36.6svh - 2.1vw))"
               priority
             />
           </motion.div>

@@ -51,11 +51,17 @@ async function checkHistory(page, tag, reduced = false) {
   const section = page.locator("#experience");
   await section.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "start" }));
   const orbit = section.getByRole("navigation", { name: "Work experience timeline" });
-  const first = orbit.getByRole("button", { name: "Teaching Assistant, De Anza College" });
-  const last = orbit.getByRole("button", { name: "Full Stack Developer, Netsservice" });
-  await section.getByRole("heading", { name: "Teaching Assistant", exact: true }).waitFor();
-  check(`experience (${tag}): seven roles start with the earliest role`,
-    await orbit.getByRole("button").count() === 7 && await first.getAttribute("aria-current") === "step");
+  const roles = [
+    ["Teaching Assistant", "De Anza College", "Sep 2023 – Jun 2024"],
+    ["Tech Support Volunteer", "De Anza College", "Dec 2023 – Jun 2024"],
+    ["Instructional Student Assistant", "CSULB", "Aug 2025 – Present"],
+    ["Webmaster", "ACM at CSULB", "Jan – May 2026"],
+    ["Software Engineering Intern", "DFM Europe", "May – Aug 2026"],
+    ["Project Manager", "AI Club at CSULB", "Jun 2026 – Present"],
+    ["Full Stack Developer", "Netsservice", "Aug 2026 – Present"],
+  ];
+  const buttons = orbit.getByRole("button");
+  check(`experience (${tag}): one button per role`, await buttons.count() === roles.length);
   if (reduced) {
     check(`experience (${tag}): reduced motion shows the role number without a canvas`,
       await orbit.locator(".xp__number").isVisible() && await page.locator("canvas").count() === 0);
@@ -69,10 +75,38 @@ async function checkHistory(page, tag, reduced = false) {
     check(`experience (${tag}): the only canvas renders with a transparent background`,
       transparent && await page.locator("canvas").count() === 1);
   }
-  await last.click();
-  await section.getByRole("heading", { name: "Full Stack Developer", exact: true }).waitFor();
-  check(`experience (${tag}): selecting Netsservice updates the current role and details`,
-    await last.getAttribute("aria-current") === "step" && (await section.locator("article").textContent()).includes("Netsservice"));
+  const dir = OUT + "/" + tag.replace(" ", "-");
+  mkdirSync(dir, { recursive: true });
+  for (const [i, [role, org, dates]] of roles.entries()) {
+    const position = String(i + 1).padStart(2, "0");
+    const button = buttons.nth(i);
+    if (i > 0 && reduced) {
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+    } else if (i > 0) {
+      await section.evaluate((el, fraction) => window.scrollTo({
+        top: window.scrollY + el.getBoundingClientRect().top + fraction * (el.offsetHeight - innerHeight),
+        behavior: "instant",
+      }), i / (roles.length - 1));
+    }
+    await section.getByRole("heading", { name: role, exact: true }).waitFor();
+    check(`experience (${tag}): ${position} ${role}, ${org}, ${dates}`,
+      await button.getAttribute("aria-current") === "step" &&
+      await button.getAttribute("aria-label") === `Role ${i + 1} of 7, ${role}, ${org}` &&
+      (await button.innerText()).startsWith(position) &&
+      (await section.locator("article .mono").textContent()).startsWith(org + " · ") &&
+      (await section.locator(".xp__when").textContent()) === `Role ${position} / 07 · ${dates}` &&
+      (await orbit.locator(".xp__number").textContent()) === position);
+    if (reduced && i === 0) await button.focus();
+    if (i === 0 || i === roles.length - 1) {
+      await settle(page, 900);
+      await page.screenshot({ path: `${dir}/experience-${position}.png` });
+    }
+  }
+  await buttons.first().click();
+  await section.getByRole("heading", { name: roles[0][0], exact: true }).waitFor();
+  check(`experience (${tag}): selecting the first marker returns to the oldest role`,
+    await buttons.first().getAttribute("aria-current") === "step");
 }
 
 async function openArchive(page) {

@@ -26,6 +26,7 @@ export type Project = {
 
 export type Role = {
   n: string;
+  startMonth: string;
   role: string;
   org: string;
   when: string;
@@ -38,6 +39,7 @@ export type Role = {
 export const experience: Role[] = [
   {
     "n": "07",
+    "startMonth": "2026-08",
     "role": "Full Stack Developer",
     "org": "Netsservice",
     "when": "Aug 2026 – Present",
@@ -52,6 +54,7 @@ export const experience: Role[] = [
   },
   {
     "n": "06",
+    "startMonth": "2026-06",
     "role": "Project Manager",
     "org": "AI Club at CSULB",
     "when": "Jun 2026 – Present",
@@ -65,6 +68,7 @@ export const experience: Role[] = [
   },
   {
     "n": "03",
+    "startMonth": "2025-08",
     "role": "Instructional Student Assistant",
     "org": "CSULB",
     "when": "Aug 2025 – Present",
@@ -78,6 +82,7 @@ export const experience: Role[] = [
   },
   {
     "n": "05",
+    "startMonth": "2026-05",
     "role": "Software Engineering Intern",
     "org": "DFM Europe",
     "when": "May – Aug 2026",
@@ -91,6 +96,7 @@ export const experience: Role[] = [
   },
   {
     "n": "04",
+    "startMonth": "2026-01",
     "role": "Webmaster",
     "org": "ACM at CSULB",
     "when": "Jan – May 2026",
@@ -104,6 +110,7 @@ export const experience: Role[] = [
   },
   {
     "n": "02",
+    "startMonth": "2023-12",
     "role": "Tech Support Volunteer",
     "org": "De Anza College",
     "when": "Dec 2023 – Jun 2024",
@@ -118,6 +125,7 @@ export const experience: Role[] = [
   },
   {
     "n": "01",
+    "startMonth": "2023-09",
     "role": "Teaching Assistant",
     "org": "De Anza College",
     "when": "Sep 2023 – Jun 2024",
