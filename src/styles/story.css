@@ -21,7 +21,6 @@
 .skills .giant{font-size:clamp(46px,8vw,150px);margin:0}
 .skills__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,96px);margin-top:clamp(28px,4vw,56px)}
 .skills__pill{height:auto;min-height:44px;padding:10px 26px;margin:0 0 20px;font-weight:600;font-family:var(--sans)}
-.osec .cs__h2{line-height:1.02;margin:14px 0 10px;max-width:20ch}
 @media (max-width:860px){.skills__grid{grid-template-columns:1fr}}
 
 /* deck slides: full-screen compositions copied from the Canva pages */
@@ -76,6 +75,3 @@
 .deck--about .deck__ph img{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 78%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 78%,transparent)}
 .deck--edu .deck__ph img{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 92%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 92%,transparent)}
 .deck--intro .deck__ph img{-webkit-mask-image:linear-gradient(to bottom,#000 94%,transparent);mask-image:linear-gradient(to bottom,#000 94%,transparent)}
-.osrc__txt{font-size:13px;line-height:1.5;color:#a9aab2}
-.osrc__plain{grid-column:1/-1;display:grid;gap:3px}
-.osrc__all{margin-top:20px}

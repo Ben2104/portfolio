@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { activeAt, GAP, REST } from "./experience-math";
+const GAP = 16;
+const REST = 11;
 
 type Props = {
   roles: { n: string; when: string }[];
@@ -57,6 +58,7 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setClearColor(0x000000, 0);
+      renderer.domElement.addEventListener("webglcontextlost", onFail);
       el.appendChild(renderer.domElement);
 
       // the canvas draws with the page fonts, so wait for them
@@ -64,6 +66,7 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
         await document.fonts.ready;
       } catch {}
       if (cancelled) {
+        renderer.domElement.removeEventListener("webglcontextlost", onFail);
         renderer.dispose();
         renderer.domElement.remove();
         return;
@@ -171,7 +174,7 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
       const points = new THREE.Points(dustGeo, dustMat);
       scene.add(points);
 
-      // size and framing: on a wide screen the tunnel sits right of the text card
+      // Keep the frames within the orbit as its aspect ratio changes.
       const resize = () => {
         const w = el.clientWidth || 1;
         const h = el.clientHeight || 1;
@@ -179,8 +182,7 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
         const aspect = w / h;
         camera.aspect = aspect;
         camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(27)) * Math.max(1, 1.55 / aspect)));
-        if (w > 860) camera.setViewOffset(w, h, -w * 0.13, -h * 0.05, w, h);
-        else camera.setViewOffset(w, h, 0, h * 0.12, w, h);
+
         camera.updateProjectionMatrix();
       };
       resize();
@@ -225,7 +227,7 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
         camera.lookAt(look);
         camera.rotateZ(Math.sin(s * (n - 1) * Math.PI * 2) * 0.035); // banks between frames, level at rest
 
-        const active = activeAt(progress.current, n);
+        const active = Math.round(progress.current * (n - 1));
         frames.forEach((f, i) => {
           f.k += ((i === active ? 1 : 0) - f.k) * ease * 1.4;
           const dist = f.group.position.distanceTo(camera.position);
@@ -263,6 +265,7 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
             x.dispose();
           }
         });
+        renderer.domElement.removeEventListener("webglcontextlost", onFail);
         renderer.dispose();
         renderer.forceContextLoss();
         renderer.domElement.remove();
@@ -276,5 +279,5 @@ export default function ExperienceScene({ roles, progress, onFail }: Props) {
     };
   }, [roles, progress, onFail]);
 
-  return <div ref={host} className="exp__gl" aria-hidden="true" />;
+  return <div ref={host} className="xp__scene" aria-hidden="true" />;
 }

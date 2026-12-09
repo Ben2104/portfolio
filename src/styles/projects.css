@@ -74,7 +74,6 @@
   .sel__cards{grid-template-columns:1fr;width:100%;margin-top:26px}
   .arc__bar a{display:inline-flex;align-items:center;min-height:44px}
   .pc__go,.ql{min-height:44px}
-  .exp__experiment summary{display:flex;align-items:center;min-height:44px}
   .sc h3{font-size:22px}
   .arc{padding:72px 0 72px}
   .arc .wrap{padding:0 16px}

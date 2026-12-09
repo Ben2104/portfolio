@@ -328,16 +328,3 @@ export const skills = [
   { title: "Frontend development", text: "Building responsive and user-friendly web interfaces using React.js, Next.js, TypeScript, JavaScript, HTML, CSS, and Tailwind CSS. Focused on creating seamless digital experiences through clean, maintainable, and scalable frontend solutions." },
   { title: "Backend & AI automation", text: "Developing backend services and intelligent automation using Node.js, Express.js, Python, FastAPI, OpenAI API, and TensorFlow. Experienced with API integration, database management, real-time communication, and automated workflows." },
 ];
-
-/** Real public repos from github.com/Ben2104. */
-export const repos = [
-  { name: "network-simulator", url: "https://github.com/Ben2104/network-simulator", text: "Educational network routing simulator: BFS over virtual routers.", stack: "React · Fastify · TypeScript" },
-  { name: "jarvis-neuro", url: "https://github.com/Ben2104/jarvis-neuro", text: "Educational 3D brain-tumour viewer with a voice agent. Not for diagnosis.", stack: "TypeScript" },
-  { name: "schemacheck", url: "https://github.com/Ben2104/schemacheck", text: "Tiny declarative JSON-style schema validator.", stack: "Python" },
-];
-
-export const contributions = [
-  { title: "Student mentoring", text: "Teaching assistant, grader and tutor for introductory CS students." },
-  { title: "Community Discord bot", text: "Server setup and bot for a Vietnamese LeetCode community.", url: "https://github.com/Ben2104/Ticungbimdsa-discord-bot" },
-  { title: "ACM at CSULB website", text: "Rebuilt the chapter site: Lighthouse 58 to 94." },
-];
