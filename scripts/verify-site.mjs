@@ -14,8 +14,8 @@ const arg = (k, d) => {
 };
 const URL_ = arg("url", "http://localhost:3100");
 const OUT = arg("out", ".verify");
-const SECTIONS = ["top", "intro", "about", "education", "experience", "selected", "contact"];
-const RAIL = ["Home", "Intro", "About", "Education", "Experience", "Projects", "Contact"];
+const SECTIONS = ["top", "intro", "about", "education", "skills", "experience", "selected", "contact"];
+const RAIL = ["Home", "Intro", "About", "Education", "Skills", "Experience", "Projects", "Contact"];
 
 const results = [];
 const check = (name, ok, detail = "") => {
@@ -47,17 +47,36 @@ async function open(width, height, opts = {}) {
   return { ctx, page, errors };
 }
 
-async function checkHistory(page, tag) {
-  const roles = await page.locator("#experience .work-history__list > li").allTextContents();
-  const currentCount = roles.filter((role) => role.includes("Present")).length;
-  check(`experience (${tag}): current roles come first`,
-    roles.length === 7 && currentCount === 3 &&
-    roles[0].includes("Netsservice") && roles.slice(0, currentCount).every((role) => role.includes("Present")) &&
-    roles.at(-1).includes("Teaching Assistant"));
+async function checkHistory(page, tag, reduced = false) {
+  const section = page.locator("#experience");
+  await section.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "start" }));
+  const orbit = section.getByRole("navigation", { name: "Work experience timeline" });
+  const first = orbit.getByRole("button", { name: "Teaching Assistant, De Anza College" });
+  const last = orbit.getByRole("button", { name: "Full Stack Developer, Netsservice" });
+  await section.getByRole("heading", { name: "Teaching Assistant", exact: true }).waitFor();
+  check(`experience (${tag}): seven roles start with the earliest role`,
+    await orbit.getByRole("button").count() === 7 && await first.getAttribute("aria-current") === "step");
+  if (reduced) {
+    check(`experience (${tag}): reduced motion shows the role number without a canvas`,
+      await orbit.locator(".xp__number").isVisible() && await page.locator("canvas").count() === 0);
+  } else {
+    const canvas = orbit.locator('[data-ready="1"] canvas');
+    await canvas.waitFor({ timeout: 15000 });
+    const transparent = await canvas.evaluate((el) => {
+      const gl = el.getContext("webgl2");
+      return gl?.getContextAttributes()?.alpha && gl.getParameter(gl.COLOR_CLEAR_VALUE)[3] === 0;
+    });
+    check(`experience (${tag}): the only canvas renders with a transparent background`,
+      transparent && await page.locator("canvas").count() === 1);
+  }
+  await last.click();
+  await section.getByRole("heading", { name: "Full Stack Developer", exact: true }).waitFor();
+  check(`experience (${tag}): selecting Netsservice updates the current role and details`,
+    await last.getAttribute("aria-current") === "step" && (await section.locator("article").textContent()).includes("Netsservice"));
 }
 
 async function openArchive(page) {
-  await page.getByRole("link", { name: "Open the archive" }).click();
+  await page.getByRole("link", { name: /View all 10 projects/ }).click();
   await page.waitForURL("**/projects");
 }
 
@@ -103,24 +122,30 @@ async function shotSections(page, dir, tag) {
   // nav: every item scrolls to its section and becomes current
   for (let i = 0; i < RAIL.length; i++) {
     await page.getByRole("link", { name: RAIL[i], exact: true }).first().click();
-    await page.waitForTimeout(1500);
-    const cur = await page.locator("nav.gn a[aria-current='location']").innerText().catch(() => "");
-    const id = ["top", "intro", "about", "education", "experience", "selected", "contact"][i];
+    await page.waitForFunction((id) => {
+      const current = document.querySelector("nav.gn a[aria-current=location]");
+      const section = document.getElementById(id);
+      return current?.hash === "#" + id && section && Math.abs(section.getBoundingClientRect().top) < 60;
+    }, SECTIONS[i], { timeout: 15000 }).catch(() => {});
+    const cur = await page.locator("nav.gn a[aria-current='location']").textContent().catch(() => "");
+    const id = SECTIONS[i];
     const top = await page.evaluate((s) => document.getElementById(s)?.getBoundingClientRect().top, id);
     check("nav -> " + RAIL[i], cur === RAIL[i] && top !== undefined && Math.abs(top) < 60, "current=" + cur + " top=" + Math.round(top));
   }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await settle(page, 600);
+  const currentNav = page.locator("nav.gn a[aria-current=location]");
+  await currentNav.filter({ hasText: /^Home$/ }).waitFor();
 
   // next / previous arrows step through the sections
   await page.getByRole("button", { name: "Next section" }).click();
-  await page.waitForTimeout(1400);
-  const afterNext = await page.locator("nav.gn a[aria-current='location']").innerText();
+  await currentNav.filter({ hasText: /^Intro$/ }).waitFor();
+  const afterNext = await page.locator("nav.gn a[aria-current='location']").textContent();
   await page.getByRole("button", { name: "Previous section" }).click();
-  await page.waitForTimeout(1400);
-  const afterPrev = await page.locator("nav.gn a[aria-current='location']").innerText();
+  await currentNav.filter({ hasText: /^Home$/ }).waitFor();
+  const afterPrev = await page.locator("nav.gn a[aria-current='location']").textContent();
   check("next / previous arrows move one section", afterNext === "Intro" && afterPrev === "Home", afterNext + " / " + afterPrev);
 
+  check("home omits Open source", await page.locator("#opensource, nav.gn a[href='#opensource']").count() === 0);
   await checkHistory(page, "1440");
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -162,30 +187,22 @@ async function shotSections(page, dir, tag) {
 for (const width of [390, 2560]) {
   const { ctx, page, errors } = await open(width, width > 1000 ? 1440 : 844, { reducedMotion: "reduce" });
   await page.goto(URL_, { waitUntil: "networkidle" });
-  if (width > 1000) {
-    const history = await page.locator(".work-history__list").boundingBox();
-    check("work history uses the wide viewport", history.width > 2000, String(history.width));
-    await page.locator("#experience").evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
-    await page.waitForFunction(() => document.querySelector("nav.gn a[aria-current=location]")?.textContent === "Experience");
-    await page.screenshot({ path: OUT + "/2560/experience.png" });
-  }
+  await checkHistory(page, width + " reduced", true);
+  mkdirSync(OUT + "/" + width, { recursive: true });
+  if (width > 1000) await page.screenshot({ path: OUT + "/2560/experience.png" });
 
   await openArchive(page);
   check(`archive (${width}): home and experience links stay visible`,
     await page.getByRole("link", { name: "Home" }).isVisible() &&
     await page.getByRole("link", { name: "Work experience" }).isVisible());
   check(`archive (${width}): opens the dedicated archive screen`,
-    await page.getByRole("heading", { name: "Every build, one place" }).isVisible());
+    await page.getByRole("heading", { name: "Project archive" }).isVisible());
   const row = page.getByRole("list", { name: "Projects", exact: true });
   const cards = row.getByRole("listitem");
   check(`archive (${width}): all ten projects appear`, await cards.count() === 10);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: OUT + "/" + width + "/archive.png" });
   check(`archive (${width}): no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await row.press("ArrowRight");
-  const scrolled = await page.waitForFunction((element) => element.scrollLeft > 0, await row.elementHandle(), { timeout: 1500 })
-    .then(() => true, () => false);
-  check(`archive (${width}): carousel scrolls with the keyboard`, scrolled);
   await page.getByRole("button", { name: "Team builds" }).click();
   await page.getByRole("button", { name: "Automation" }).click();
   check(`archive (${width}): empty filter combination shows an empty state`,
@@ -195,35 +212,16 @@ for (const width of [390, 2560]) {
   check(`archive (${width}): collection and category filters combine`, filtered.length > 0 &&
     filtered.length < 10 && filtered.every((card) => card.includes("Automation") && card.includes("Solo build")));
 
-  await cards.first().getByRole("link").click();
+  await cards.first().getByRole("link", { name: /View case study/ }).click();
   await page.waitForURL(/\/projects\/[^/]+$/);
   check(`archive (${width}): project links open a case study`, await page.getByRole("heading", { level: 1 }).isVisible());
   await page.getByRole("link", { name: "Back to archive" }).last().click();
   await page.waitForURL("**/projects");
 
-  await page.getByText("Interactive experience timeline", { exact: true }).click();
-  const tunnel = page.locator("#experience-tunnel");
-  await tunnel.locator(".exp__list").waitFor({ state: "visible" });
-  check(`archive (${width}): reduced motion uses the timeline list`,
-    await tunnel.getAttribute("data-mode") === "list" && await tunnel.locator("canvas").count() === 0);
+  check(`archive (${width}): no retired timeline or canvas`,
+    await page.getByText("Interactive experience timeline", { exact: true }).count() === 0 &&
+    await page.locator("#experience-tunnel, .xp__orbit, canvas").count() === 0);
   check(`archive (${width}): no console or page errors`, errors.length === 0, errors.slice(0, 3).join(" | "));
-  await ctx.close();
-}
-
-// ---------- interactive experiment ----------
-{
-  const { ctx, page } = await open(1440, 900);
-  await page.goto(URL_ + "/projects");
-  check("experience experiment starts collapsed", await page.locator("#experience-tunnel").count() === 0);
-  await page.getByText("Interactive experience timeline", { exact: true }).click();
-  const tunnel = page.locator("#experience-tunnel");
-  await tunnel.evaluate((element) => element.scrollIntoView({ behavior: "instant" }));
-  await tunnel.locator('.exp__gl[data-ready="1"]').waitFor({ timeout: 15000 });
-  check("experience experiment renders the current role first", (await tunnel.locator(".exp__card").innerText()).includes("Netsservice"));
-  await page.getByRole("button", { name: "Show Teaching Assistant, De Anza College" }).click();
-  await tunnel.locator(".exp__card h3").filter({ hasText: "Teaching Assistant" }).waitFor();
-  check("experience experiment can jump to the earliest role",
-    await page.getByRole("button", { name: "Show Teaching Assistant, De Anza College" }).getAttribute("aria-current") === "step");
   await ctx.close();
 }
 
