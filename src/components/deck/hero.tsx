@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import Image from "next/image";
 import { useRef } from "react";
 
+import coverPortrait from "../../../public/deck/k-cover-cut.webp";
 import { GITHUB_URL, LINKEDIN_URL } from "@/data/site";
 import { GithubIcon, LinkedinIcon, MailIcon } from "./icons";
 import { LiveDate } from "./live-date";
@@ -53,7 +54,7 @@ export function Hero() {
           </motion.div>
           <motion.div className="hero__cut" style={{ y: reduceMotion ? 0 : cut }}>
             <Image
-              src="/deck/k-cover-cut.webp"
+              src={coverPortrait}
               alt="Hoang Khoi Do in a black suit, hands folded"
               width={585}
               height={1600}
