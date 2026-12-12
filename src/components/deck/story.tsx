@@ -1,3 +1,5 @@
+import educationPortrait from "../../../public/deck/k-edu.webp";
+import introPortrait from "../../../public/deck/k-intro.webp";
 import { education, skills } from "@/data/site";
 import { Photo } from "./photo";
 import { Reveal } from "./reveal";
@@ -19,7 +21,7 @@ export function Intro() {
         </p>
       </Reveal>
       <h2 className="deck__word" id="intro-h">Introduction</h2>
-      <Photo className="deck__ph" src="/deck/k-intro.webp" alt="Hoang Khoi Do in a black suit, hands clasped" sizes="(max-width: 860px) 70vw, 30vw" />
+      <Photo className="deck__ph" src={introPortrait.src} alt="Hoang Khoi Do in a black suit, hands clasped" sizes="(max-width: 860px) 70vw, 30vw" />
     </section>
   );
 }
@@ -55,7 +57,7 @@ export function Education() {
           </article>
         ))}
       </Reveal>
-      <Photo className="deck__ph" src="/deck/k-edu.webp" alt="Hoang Khoi Do in a dark suit, hand on chin" sizes="(max-width: 860px) 70vw, 36vw" />
+      <Photo className="deck__ph" src={educationPortrait.src} alt="Hoang Khoi Do in a dark suit, hand on chin" sizes="(max-width: 860px) 70vw, 36vw" />
       <h2 className="deck__vert" id="edu-h">Education</h2>
     </section>
   );
