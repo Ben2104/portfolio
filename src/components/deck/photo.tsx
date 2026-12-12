@@ -10,18 +10,20 @@ export function Photo({
   alt,
   className,
   sizes,
+  unoptimized = false,
 }: {
   src: string;
   alt: string;
   className: string;
-  sizes: string;
+  sizes?: string;
+  unoptimized?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [18, -18]);
   return (
     <motion.div ref={ref} className={"ph " + className} style={{ y }}>
-      <Image src={src} alt={alt} fill quality={95} sizes={sizes} />
+      <Image src={src} alt={alt} fill quality={95} sizes={sizes} unoptimized={unoptimized} />
     </motion.div>
   );
 }
