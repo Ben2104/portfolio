@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { badge, projects } from "@/data/site";
+import profilePortrait from "../../../public/deck/k-profile.webp";
 import { QuickLinks } from "./archive";
 import { Photo } from "./photo";
 import { Reveal } from "./reveal";
@@ -13,9 +14,9 @@ export function Selected() {
       <div className="stage">
         <Photo
           className="sel__ph"
-          src="/deck/k-profile.webp"
+          src={profilePortrait.src}
           alt="Hoang Khoi Do in profile"
-          sizes="(max-width: 860px) 76vw, 30vw"
+          unoptimized
         />
         <div className="sel__copy">
           <div className="wrap">
